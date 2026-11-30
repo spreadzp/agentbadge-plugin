@@ -4,7 +4,7 @@ Tags: security, ai, verification, agents, scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ This plugin can optionally connect to the AgentBadge Cloud API at `agentbadge.xy
 3. Connected state — last report, snapshot freshness, pull-job activity.
 
 == Changelog ==
+
+= 0.1.2 =
+* Admin UX: buttons now show a spinner and status text while a request runs — Connect and Send self-report block on a Cloud call, so the wait is visible. Cloud tab documents the WP-Cron cadence (self-report daily, pull jobs ~10 minutes).
 
 = 0.1.1 =
 * Readme corrected to match shipped functionality: per-purpose consent management lives in the AgentBadge dashboard (external service), local scanner runs 16 checks.
