@@ -74,8 +74,9 @@ if [ "$DEPLOY" == "--deploy" ]; then
   rsync -a --delete "$STAGE/agentbadge/" "$SVN_DIR/trunk/"
 
   # New files need explicit add; deletions are handled by rsync+svn status.
-  svn status "$SVN_DIR/trunk" | grep '^?' | awk '{print $2}' | xargs -r svn add --quiet
-  svn status "$SVN_DIR/trunk" | grep '^!' | awk '{print $2}' | xargs -r svn rm --quiet
+  # `|| true`: grep exits 1 on zero matches and pipefail would kill the script.
+  svn status "$SVN_DIR/trunk" | { grep '^?' || true; } | awk '{print $2}' | xargs -r svn add --quiet
+  svn status "$SVN_DIR/trunk" | { grep '^!' || true; } | awk '{print $2}' | xargs -r svn rm --quiet
 
   svn cp "$SVN_DIR/trunk" "$SVN_DIR/tags/$VERSION"
   svn ci "$SVN_DIR" --username "$WPORG_USER" --password "$WPORG_PASS" --non-interactive \
