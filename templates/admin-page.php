@@ -183,6 +183,10 @@ $chip = array(
 					</ul>
 				</details>
 
+				<p class="description" style="margin:10px 0 4px;">
+					<?php esc_html_e( 'Background channel runs on WP-Cron while connected: self-report daily, signed pull-jobs every ~10 minutes — no page visits required.', 'agentbadge' ); ?>
+				</p>
+
 				<p>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;">
 						<input type="hidden" name="action" value="agentbadge_report_now" />

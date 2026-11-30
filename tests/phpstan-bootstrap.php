@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	define( 'WP_UNINSTALL_PLUGIN', 'agentbadge/agentbadge.php' );
 }
+if ( ! defined( 'AGENTBADGE_URL' ) ) {
+	define( 'AGENTBADGE_URL', 'https://example.test/wp-content/plugins/agentbadge/' );
+}
 
 // Pure-function shim for tests (Brain Monkey doesn't stub it
 // automatically; production WP provides the real one).

@@ -69,6 +69,7 @@ class Agentbadge_Plugin {
 	 */
 	public function register_hooks(): void {
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_agentbadge_scan', array( $this, 'handle_scan' ) );
 		add_action( 'admin_post_agentbadge_connect', array( $this, 'handle_connect' ) );
 		add_action( 'admin_post_agentbadge_disconnect', array( $this, 'handle_disconnect' ) );
@@ -117,6 +118,27 @@ class Agentbadge_Plugin {
 			array( $this, 'render_admin_page' ),
 			'dashicons-shield-alt',
 			80
+		);
+	}
+
+	/**
+	 * Enqueue admin JS only on this plugin's screen — Cloud
+	 * actions block on outbound HTTP; the submit-time spinner
+	 * (WP core .spinner) makes the wait visible.
+	 *
+	 * @param string $hook_suffix Current admin screen hook.
+	 * @return void
+	 */
+	public function enqueue_admin_assets( string $hook_suffix ): void {
+		if ( 'toplevel_page_agentbadge' !== $hook_suffix ) {
+			return;
+		}
+		wp_enqueue_script(
+			'agentbadge-admin',
+			AGENTBADGE_URL . 'assets/admin.js',
+			array(),
+			AGENTBADGE_VERSION,
+			true
 		);
 	}
 
