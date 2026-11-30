@@ -137,3 +137,9 @@ Rollback на wp.org = вернуть `Stable tag:` на прошлый тег +
 - Не паковать `wordpress-org/` в zip — assets только в SVN assets/.
 - Не коммитить в SVN dev-файлы — ship-list = `.distignore`.
 - Кэш wp.org ~15 мин — не паниковать, если листинг не сразу новый.
+
+## Лог релизов
+
+| Дата | Версия | SVN rev | Что |
+|---|---|---|---|
+| 2026-11-30 | 0.1.1 | r3834352 (trunk+assets) / r3834353 (tag) | Initial release после approve. Листинг live: wordpress.org/plugins/agentbadge (200), zip качается. Рабочая копия SVN: `WP-plugins/agentbadge-svn/` (sibling репо). Review round 1 пройден: DNS TXT `wordpressorg-paul2029-verification` + readme fix (consent dashboard-side, 16 checks). |
