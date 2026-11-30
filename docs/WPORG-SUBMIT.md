@@ -148,3 +148,4 @@ Rollback на wp.org = вернуть `Stable tag:` на прошлый тег +
 | Дата | Версия | SVN rev | Что |
 |---|---|---|---|
 | 2026-11-30 | 0.1.1 | r3834352 (trunk+assets) / r3834353 (tag) | Initial release после approve. Листинг live: wordpress.org/plugins/agentbadge (200), zip качается. Рабочая копия SVN: `WP-plugins/agentbadge-svn/` (sibling репо). Review round 1 пройден: DNS TXT `wordpressorg-paul2029-verification` + readme fix (consent dashboard-side, 16 checks). |
+| 2026-11-30 | 0.1.2 | r3834524 | Первый прогон `bin/release.sh --deploy`. Admin UX: спиннер на Cloud-действия + строка про WP-Cron каданс. API отдал 0.1.2 через ~10 мин. Поймана грабля: `grep` без `|| true` под pipefail убивал скрипт на нулевых совпадениях в svn status (fix `a6c346c`). |
