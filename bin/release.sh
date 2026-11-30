@@ -53,7 +53,7 @@ make test
 make contracts
 make zip    # build-release.php (version-sync gate) + dist/agentbadge.zip
 
-git add agentbadge.php readme.txt dist/release-manifest.json
+git add agentbadge.php readme.txt   # dist/ is gitignored build output
 git commit -m "release v$VERSION"
 git tag "v$VERSION"
 echo "release: committed + tagged v$VERSION (push when ready)"
