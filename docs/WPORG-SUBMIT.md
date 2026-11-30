@@ -115,16 +115,21 @@ svn ci -m "Tag 0.1.0"
 ## Релиз-цикл после этого (каждая версия)
 
 ```bash
-# 1) bump 3 мест: Version header + AGENTBADGE_VERSION + Stable tag
-#    (build-release.php гейтит рассинхрон)
-# 2) readme.txt: новый блок == Changelog == + == Upgrade Notice ==
-# 3) make zip → e2e smoke → PCF
-# 4) git tag vX.Y.Z
-cd agentbadge-svn && svn up
-rsync -a --delete /tmp/rel/agentbadge/ trunk/
-svn cp trunk tags/X.Y.Z
-svn ci -m "Release X.Y.Z"
+# 1) readme.txt: новый блок = X.Y.Z = под == Changelog == — руками,
+#    скрипт проверяет что он есть и отказывает без него.
+# 2) Прогон — bump 3 мест + gates + zip + commit + tag:
+bash bin/release.sh X.Y.Z            # без deploy
+bash bin/release.sh X.Y.Z --deploy   # + SVN trunk/tags → wp.org
+# 3) Ручное: git push --tags origin main;
+#    e2e smoke + PCF на собранном zip при желании (перед --deploy).
 ```
+
+`bin/release.sh` делает: bump `Version:` + `AGENTBADGE_VERSION` +
+`Stable tag:` → `make check` + `test` + `contracts` + `zip` →
+`git commit "release vX.Y.Z"` + `git tag` → при `--deploy`: svn up
+→ rsync trunk → add/rm по svn status → `svn cp trunk tags/X.Y.Z` →
+`svn ci`. Creds: `WPORG_USER`/`WPORG_PASS` env или `creds/wporg.md`
+(SVN-пароль = строка с `svn_`-префиксом). SVN-копия: `../agentbadge-svn`.
 
 Rollback на wp.org = вернуть `Stable tag:` на прошлый тег +
 `svn ci` readme — юзеры получат «downgrade» как обновление.
