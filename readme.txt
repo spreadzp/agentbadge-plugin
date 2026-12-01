@@ -4,7 +4,7 @@ Tags: security, ai, verification, agents, scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ This plugin can optionally connect to the AgentBadge Cloud API at `agentbadge.xy
 3. Connected state — last report, snapshot freshness, pull-job activity.
 
 == Changelog ==
+
+= 0.1.3 =
+* Connect automatically — one-click free trial registration: no signup, no key copy-paste. The plugin proves control of your site to AgentBadge Cloud and receives a trial key by itself (30 days of self-reports and external scans). The manual key flow stays available for agency-issued keys. Cloud tab shows the key expiry date.
 
 = 0.1.2 =
 * Admin UX: buttons now show a spinner and status text while a request runs — Connect and Send self-report block on a Cloud call, so the wait is visible. Cloud tab documents the WP-Cron cadence (self-report daily, pull jobs ~10 minutes).
