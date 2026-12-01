@@ -516,3 +516,49 @@ function wp_create_nonce( string $action ): string {
 function wp_verify_nonce( string $nonce, string $action ): int {
 	return 1;
 }
+
+/**
+ * Minimal role object for capability grants in activate/deactivate.
+ */
+class Ab_E2E_Role {
+	/**
+	 * Granted caps.
+	 *
+	 * @var array
+	 */
+	public array $caps = array();
+
+	/**
+	 * Grant a capability.
+	 *
+	 * @param string $cap Capability.
+	 * @return void
+	 */
+	public function add_cap( string $cap ): void {
+		$this->caps[ $cap ] = true;
+	}
+
+	/**
+	 * Revoke a capability.
+	 *
+	 * @param string $cap Capability.
+	 * @return void
+	 */
+	public function remove_cap( string $cap ): void {
+		unset( $this->caps[ $cap ] );
+	}
+}
+
+/**
+ * Role lookup — always returns a working role object.
+ *
+ * @param string $name Role name.
+ * @return Ab_E2E_Role
+ */
+function get_role( string $name ): Ab_E2E_Role {
+	static $roles = array();
+	if ( ! isset( $roles[ $name ] ) ) {
+		$roles[ $name ] = new Ab_E2E_Role();
+	}
+	return $roles[ $name ];
+}

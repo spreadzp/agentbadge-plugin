@@ -150,6 +150,33 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, keysetDoc());
   }
 
+  // ── self-serve register (SLICE-262-40) — keyless: nonce proof is
+  // the auth. scenarios.register selects the failure mode. ──
+  if (path === "/api/intel/selfserve/register" && req.method === "POST") {
+    log();
+    const b = await readBody(req);
+    const sc = state.scenarios.register;
+    if (sc === "trial_expired") {
+      return json(res, 402, { error: "trial_expired", message: "trial over" });
+    }
+    if (sc === "probe_failed") {
+      return json(res, 422, { error: "probe_failed", message: "cannot reach" });
+    }
+    if (!b.domain || !b.nonce) {
+      return json(res, 400, { error: "bad_request" });
+    }
+    const key = "absk_selfserve" + String(b.nonce).slice(0, 20).padEnd(20, "0");
+    state.sites.set(key, "site_selfserve1");
+    return json(res, 200, {
+      site_id: "site_selfserve1",
+      site_key: key,
+      plan: "trial",
+      expires_at: new Date(Date.now() + 30 * 86400e3).toISOString(),
+      rotated: false,
+      probe_scheme: "https",
+    });
+  }
+
   // ── handshake ──
   if (path === "/api/intel/ownership/handshake" && req.method === "POST") {
     log();
