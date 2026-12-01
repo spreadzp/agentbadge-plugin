@@ -134,6 +134,9 @@ $chip = array(
 			'reported'         => array( 'success', __( 'Self-report sent.', 'agentbadge' ) ),
 			'bad_key'          => array( 'error', __( 'That does not look like a site_key (expected absk_…).', 'agentbadge' ) ),
 			'handshake_failed' => array( 'error', __( 'Handshake failed — key rejected, expired, or Cloud unreachable.', 'agentbadge' ) ),
+			'auto_failed'      => array( 'error', __( 'Automatic connection failed — Cloud unreachable or registration refused. Try the manual key flow.', 'agentbadge' ) ),
+			'probe_failed'     => array( 'error', __( 'Cloud could not verify this site — is it publicly reachable over https? Maintenance mode or a firewall may block the probe.', 'agentbadge' ) ),
+			'trial_expired'    => array( 'error', __( 'The self-serve trial for this domain has ended — contact AgentBadge to upgrade.', 'agentbadge' ) ),
 		);
 		?>
 		<div class="agentbadge-cloud" style="max-width:760px;">
@@ -168,6 +171,10 @@ $chip = array(
 						<tr><td><strong><?php esc_html_e( 'Key source', 'agentbadge' ); ?></strong></td><td><?php echo esc_html( 'constant' === $key['source'] ? 'wp-config constant' : 'protected option' ); ?></td></tr>
 						<tr><td><strong><?php esc_html_e( 'Connected at', 'agentbadge' ); ?></strong></td><td><?php echo esc_html( $connected['connected_at'] ?? '—' ); ?></td></tr>
 						<tr><td><strong><?php esc_html_e( 'Last self-report', 'agentbadge' ); ?></strong></td><td><?php echo esc_html( $cloud['last_report'] ?? '—' ); ?></td></tr>
+						<?php $ab_expires = get_option( 'agentbadge_key_expires_at', null ); ?>
+						<?php if ( $ab_expires ) : ?>
+						<tr><td><strong><?php esc_html_e( 'Key valid until', 'agentbadge' ); ?></strong></td><td><?php echo esc_html( $ab_expires ); ?></td></tr>
+						<?php endif; ?>
 					</tbody>
 				</table>
 
@@ -203,6 +210,16 @@ $chip = array(
 				<p>
 					<?php esc_html_e( 'Cloud adds what a plugin cannot see from inside: independent external observation (what the site actually returns through your CDN/WAF), signed reports, history and monthly deltas.', 'agentbadge' ); ?>
 				</p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-bottom:18px;">
+					<input type="hidden" name="action" value="agentbadge_auto_connect" />
+					<?php wp_nonce_field( 'agentbadge_auto_connect' ); ?>
+					<button type="submit" class="button button-primary button-hero"><?php esc_html_e( 'Connect automatically — free trial', 'agentbadge' ); ?></button>
+					<p class="description">
+						<?php esc_html_e( 'One click: the plugin proves control of this site to AgentBadge Cloud and receives a trial key — no signup, no copy-paste. Trial covers self-reports and external scans for 30 days.', 'agentbadge' ); ?>
+					</p>
+				</form>
+				<details style="margin-bottom:14px;">
+					<summary><strong><?php esc_html_e( 'Have a key already? Connect manually', 'agentbadge' ); ?></strong></summary>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="agentbadge_connect" />
 					<?php wp_nonce_field( 'agentbadge_connect' ); ?>
@@ -224,6 +241,7 @@ $chip = array(
 						</ul>
 					</details>
 				</form>
+				</details>
 			<?php endif; ?>
 		</div>
 	<?php endif; ?>

@@ -188,6 +188,27 @@ class Agentbadge_Cloud {
 	}
 
 	/**
+	 * POST /selfserve/register — keyless registration (SLICE-262-40).
+	 * The nonce exposed over REST is the installation-control proof;
+	 * no Bearer token exists yet — that is the point of the call.
+	 *
+	 * @param string $domain         site hostname.
+	 * @param string $nonce          ephemeral registration nonce.
+	 * @param string $plugin_version plugin version string.
+	 * @return array{status:int, body:array, error:?string}
+	 */
+	public function register( string $domain, string $nonce, string $plugin_version ): array {
+		return $this->post_public(
+			'/api/intel/selfserve/register',
+			array(
+				'domain'         => $domain,
+				'nonce'          => $nonce,
+				'plugin_version' => $plugin_version,
+			)
+		);
+	}
+
+	/**
 	 * POST helper — Bearer auth, JSON body, sane timeout.
 	 *
 	 * @param string     $path     API path.
@@ -214,6 +235,49 @@ class Agentbadge_Cloud {
 					'User-Agent'    => 'AgentBadge-WP/' . ( defined( 'AGENTBADGE_VERSION' ) ? AGENTBADGE_VERSION : 'dev' ),
 				),
 				'body'    => null === $payload ? '{}' : wp_json_encode( $payload ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return array(
+				'status' => 0,
+				'body'   => array(),
+				'error'  => $response->get_error_message(),
+			);
+		}
+		$status = (int) wp_remote_retrieve_response_code( $response );
+		$body   = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		return array(
+			'status' => $status,
+			'body'   => is_array( $body ) ? $body : array(),
+			'error'  => null,
+		);
+	}
+
+	/**
+	 * POST helper for unauthenticated endpoints (registration).
+	 *
+	 * @param string $path    API path.
+	 * @param array  $payload JSON body.
+	 * @return array{status:int, body:array, error:?string}
+	 */
+	private function post_public( string $path, array $payload ): array {
+		$url = $this->base_url() . $path;
+		if ( ! $this->url_allowed( $url ) ) {
+			return array(
+				'status' => 0,
+				'body'   => array(),
+				'error'  => 'insecure endpoint refused',
+			);
+		}
+		$response = wp_remote_post(
+			$url,
+			array(
+				'timeout' => 20, // the server probes back synchronously.
+				'headers' => array(
+					'Content-Type' => 'application/json',
+					'User-Agent'   => 'AgentBadge-WP/' . ( defined( 'AGENTBADGE_VERSION' ) ? AGENTBADGE_VERSION : 'dev' ),
+				),
+				'body'    => wp_json_encode( $payload ),
 			)
 		);
 		if ( is_wp_error( $response ) ) {

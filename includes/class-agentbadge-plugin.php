@@ -20,6 +20,7 @@ require_once __DIR__ . '/class-agentbadge-keyset.php';
 require_once __DIR__ . '/class-agentbadge-nonce-store.php';
 require_once __DIR__ . '/class-agentbadge-pull-executor.php';
 require_once __DIR__ . '/class-agentbadge-pull-runner.php';
+require_once __DIR__ . '/class-agentbadge-registration.php';
 
 /**
  * Agentbadge_Plugin — bootstrap: hooks, subsystems.
@@ -72,6 +73,8 @@ class Agentbadge_Plugin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_agentbadge_scan', array( $this, 'handle_scan' ) );
 		add_action( 'admin_post_agentbadge_connect', array( $this, 'handle_connect' ) );
+		add_action( 'admin_post_agentbadge_auto_connect', array( $this, 'handle_auto_connect' ) );
+		add_action( 'rest_api_init', array( $this, 'register_rest' ) );
 		add_action( 'admin_post_agentbadge_disconnect', array( $this, 'handle_disconnect' ) );
 		add_action( 'admin_post_agentbadge_report_now', array( $this, 'handle_report_now' ) );
 		add_action( 'agentbadge_self_report', array( $this, 'cron_self_report' ) );
@@ -195,6 +198,59 @@ class Agentbadge_Plugin {
 				$flash = 'handshake_failed';
 			}
 		}
+		wp_safe_redirect( admin_url( 'admin.php?page=agentbadge&tab=cloud&ab=' . $flash ) );
+		exit;
+	}
+
+	/**
+	 * REST routes — registration nonce exposure (SLICE-262-40).
+	 *
+	 * @return void
+	 */
+	public function register_rest(): void {
+		( new Agentbadge_Registration() )->register_rest_route();
+	}
+
+	/**
+	 * Connect automatically: mint an ephemeral nonce, ask Cloud to
+	 * probe it back and mint/rotate a trial key (server SLICE-262-38),
+	 * then run the standard handshake + baseline report. The nonce
+	 * window closes after this attempt either way — one-shot.
+	 *
+	 * @return void
+	 */
+	public function handle_auto_connect(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Access denied.', 'agentbadge' ) );
+		}
+		check_admin_referer( 'agentbadge_auto_connect' );
+		$registration = new Agentbadge_Registration();
+		$nonce        = $registration->mint();
+		$host         = wp_parse_url( home_url(), PHP_URL_HOST );
+		$flash        = 'auto_failed';
+		if ( is_string( $host ) && '' !== $host ) {
+			$r = ( new Agentbadge_Cloud() )->register(
+				$host,
+				$nonce,
+				defined( 'AGENTBADGE_VERSION' ) ? AGENTBADGE_VERSION : 'dev'
+			);
+			if ( 200 === $r['status'] && isset( $r['body']['site_key'], $r['body']['site_id'] ) ) {
+				$keys = new Agentbadge_Key_Store();
+				$keys->store( (string) $r['body']['site_key'] );
+				if ( ! empty( $r['body']['expires_at'] ) ) {
+					update_option( 'agentbadge_key_expires_at', (string) $r['body']['expires_at'], false );
+				}
+				$reporter = new Agentbadge_Reporter();
+				$reporter->mark_connected( (string) $r['body']['site_id'] );
+				$reporter->report( true ); // baseline.
+				$flash = 'connected';
+			} elseif ( 402 === $r['status'] ) {
+				$flash = 'trial_expired';
+			} elseif ( 403 === $r['status'] || 422 === $r['status'] ) {
+				$flash = 'probe_failed';
+			}
+		}
+		$registration->clear();
 		wp_safe_redirect( admin_url( 'admin.php?page=agentbadge&tab=cloud&ab=' . $flash ) );
 		exit;
 	}
