@@ -99,5 +99,33 @@ class Agentbadge_Registration {
 				'permission_callback' => '__return_true',
 			)
 		);
+		// SLICE-262-41 — the browser-bridge onboard page (served by the
+		// cloud) reads this endpoint cross-origin: the admin's browser is
+		// the only probe position anti-bot never blocks. ACAO is pinned to
+		// the cloud origin, not *, because the live nonce IS the proof
+		// secret — a wildcard would let any open tab piggyback the window.
+		add_filter( 'rest_post_dispatch', array( $this, 'cors_headers' ), 10, 3 );
+	}
+
+	/**
+	 * Pin CORS on the nonce route to the cloud origin.
+	 *
+	 * @param mixed            $response Response.
+	 * @param mixed            $server   Server.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public function cors_headers( $response, $server, $request ) {
+		if ( is_object( $request ) && method_exists( $request, 'get_route' )
+			&& 0 === strpos( $request->get_route(), '/agentbadge/v1/nonce' )
+			&& is_object( $response ) && method_exists( $response, 'header' ) ) {
+			$base   = wp_parse_url( ( new Agentbadge_Cloud() )->base_url(), PHP_URL_HOST );
+			$origin = $base ? 'https://' . $base : 'https://agentbadge.xyz';
+			$response->header( 'Access-Control-Allow-Origin', $origin );
+			$response->header( 'Access-Control-Allow-Methods', 'GET, OPTIONS' );
+			$response->header( 'Access-Control-Allow-Headers', 'Content-Type' );
+			$response->header( 'Vary', 'Origin' );
+		}
+		return $response;
 	}
 }

@@ -218,6 +218,16 @@ $chip = array(
 						<?php esc_html_e( 'One click: the plugin proves control of this site to AgentBadge Cloud and receives a trial key — no signup, no copy-paste. Trial covers self-reports and external scans for 30 days.', 'agentbadge' ); ?>
 					</p>
 				</form>
+				<?php
+				$agentbadge_verify_url = get_transient( 'agentbadge_verify_url' );
+				if ( is_string( $agentbadge_verify_url ) && '' !== $agentbadge_verify_url ) :
+					?>
+				<div class="notice notice-info inline" style="padding:10px 14px;margin-bottom:16px;">
+					<p style="margin:0 0 8px;"><strong><?php esc_html_e( 'Almost there — browser verification needed', 'agentbadge' ); ?></strong></p>
+					<p style="margin:0 0 10px;"><?php esc_html_e( 'Your host blocked the server-side check. Finish verification in your browser: the key will be shown there — copy it into the manual form below and click Connect site.', 'agentbadge' ); ?></p>
+					<a class="button button-secondary" href="<?php echo esc_url( $agentbadge_verify_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Verify in browser', 'agentbadge' ); ?> ↗</a>
+				</div>
+				<?php endif; ?>
 				<details style="margin-bottom:14px;">
 					<summary><strong><?php esc_html_e( 'Have a key already? Connect manually', 'agentbadge' ); ?></strong></summary>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

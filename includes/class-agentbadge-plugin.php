@@ -248,6 +248,13 @@ class Agentbadge_Plugin {
 				$flash = 'trial_expired';
 			} elseif ( 403 === $r['status'] || 422 === $r['status'] ) {
 				$flash = 'probe_failed';
+				// SLICE-262-41 — anti-bot hosts can never be probed from
+				// datacenter IPs; the server then signs a browser-bridge
+				// link. The admin's own browser completes verification
+				// and receives the key for copy-paste into the manual form.
+				if ( ! empty( $r['body']['browser_verify_url'] ) && is_string( $r['body']['browser_verify_url'] ) ) {
+					set_transient( 'agentbadge_verify_url', $r['body']['browser_verify_url'], 15 * MINUTE_IN_SECONDS );
+				}
 			}
 		}
 		$registration->clear();
